@@ -57,14 +57,51 @@
     .quick-start a { color: #dbe8df; }
     .section { margin-block: clamp(3rem, 7vw, 5.5rem); }
     .intro { max-width: 69ch; color: var(--muted); margin-top: .65rem; }
-    .routes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.4rem; }
-    .route { border: 1px solid var(--rule); border-top: 3px solid #58846f; border-radius: .55rem; background: var(--white); padding: 1.3rem; }
-    .route h3 { margin-bottom: .35rem; }
-    .route > p { color: var(--muted); font-size: .95rem; }
-    .route ol { padding-left: 1.3rem; margin: .85rem 0 0; }
-    .route li { padding-left: .15rem; margin: .4rem 0; }
-    .route li::marker { color: var(--green); font-weight: 700; }
-    .note { margin-top: 1rem; padding: .8rem 1rem; background: var(--green-light); border-left: 3px solid #58846f; border-radius: .25rem; }
+    .routes { display: grid; gap: 1rem; margin-top: 1.4rem; }
+    .route { border: 1px solid var(--rule); border-left: 3px solid #58846f; border-radius: .55rem; background: var(--white); padding: 1.3rem; }
+    .route-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; }
+    .route-heading p { color: var(--muted); font-size: .95rem; }
+    .flow {
+      --flow-gap: 1.75rem;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--flow-gap);
+      list-style: none;
+      margin: .95rem 0 0;
+      padding: 0;
+    }
+    .flow > li {
+      position: relative;
+      min-width: 0;
+      padding: .8rem .85rem;
+      border: 1px solid var(--rule);
+      border-radius: .4rem;
+      background: var(--paper);
+    }
+    .flow > li:first-child, .flow > li:last-child { background: var(--green-light); }
+    .flow > li + li::before, .flow > li + li::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      pointer-events: none;
+    }
+    .flow > li + li::before {
+      left: calc(.2rem - var(--flow-gap));
+      width: calc(var(--flow-gap) - .45rem);
+      border-top: 1px solid #58846f;
+    }
+    .flow > li + li::after {
+      left: -.57rem;
+      width: .38rem;
+      height: .38rem;
+      border: solid #58846f;
+      border-width: 1px 1px 0 0;
+      transform: translateY(-45%) rotate(45deg);
+    }
+    .flow h4 { margin: 0; font-size: .96rem; line-height: 1.35; }
+    .flow p { margin-top: .32rem; font-size: .9rem; color: var(--muted); line-height: 1.5; }
+    .route-feedback { display: flex; align-items: baseline; gap: .55rem; margin-top: .75rem; color: var(--muted); font-size: .9rem; }
+    .route-feedback span { flex: 0 0 auto; color: var(--green); font-size: 1.1rem; font-weight: 700; }
     .guide-note { margin-top: .9rem; color: var(--muted); }
     .catalog { border-top: 1px solid var(--rule); padding-top: clamp(2.5rem, 6vw, 4.5rem); }
     .filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(9rem, 14rem) auto; gap: .65rem; align-items: end; margin-top: 1.5rem; }
@@ -99,7 +136,22 @@
     @media (max-width: 54rem) {
       .hero-inner { grid-template-columns: 1fr; }
       .quick-start { max-width: 32rem; }
-      .routes { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 45rem) {
+      .flow { --flow-gap: 1.35rem; grid-template-columns: minmax(0, 1fr); }
+      .flow > li + li::before {
+        top: calc(.18rem - var(--flow-gap));
+        left: 1.1rem;
+        width: 0;
+        height: calc(var(--flow-gap) - .42rem);
+        border-top: 0;
+        border-left: 1px solid #58846f;
+      }
+      .flow > li + li::after {
+        top: -.56rem;
+        left: .92rem;
+        transform: rotate(135deg);
+      }
     }
     @media (max-width: 39rem) {
       .wrap { width: calc(100% - 2rem); }
@@ -121,6 +173,7 @@
       .skill-group[hidden], .skill[hidden] { display: block !important; }
       .skill { break-inside: avoid; }
       .section { margin-block: 1.5rem; }
+      .route { break-inside: avoid; }
       a { color: black; }
     }
   </style>
@@ -165,35 +218,48 @@
         <h2 id="workflows-title">Choose a workflow</h2>
         <p class="intro">BMad is a modular software delivery method for AI coding tools. A skill runs a workflow or opens a specialist agent. Pick the amount of planning that matches the change.</p>
         <div class="routes">
-          <article class="route">
-            <h3>One bounded change</h3>
-            <p>Add CSV export to an existing table.</p>
-            <ol>
-              <li>Give <a href="#bmad-build"><code>bmad-build</code></a> the goal and a way to check it.</li>
-              <li>Clarify and plan as needed, then implement the change.</li>
-              <li>Run the checks, review the result, and fix material findings.</li>
+          <article class="route" id="workflow-small-change" aria-labelledby="small-change-title">
+            <div class="route-heading">
+              <h3 id="small-change-title">One bounded change</h3>
+              <p>Example: Add CSV export to an existing table.</p>
+            </div>
+            <ol class="flow" role="list">
+              <li><h4>State the goal</h4><p>Give <a href="#bmad-build"><code>bmad-build</code></a> the change and a way to tell it works.</p></li>
+              <li><h4>Plan and build</h4><p>Inspect the code, settle any questions, and implement the change.</p></li>
+              <li><h4>Check the change</h4><p>Run the relevant tests and review the diff against the goal.</p></li>
+              <li><h4>Verify the result</h4><p>Review the finished change and its test evidence before merging.</p></li>
             </ol>
+            <p class="route-feedback"><span aria-hidden="true">↶</span>If a check fails, fix the change and run the affected checks again.</p>
           </article>
-          <article class="route">
-            <h3>One feature with several stories</h3>
-            <p>Add appointment booking and confirmation.</p>
-            <ol>
-              <li>Agree on the outcome and acceptance criteria. Bring in <a href="#bmad-agent-pm">John</a> if requirements are open.</li>
-              <li>Ask <a href="#bmad-agent-po">Sofia</a> to break the epic into stories.</li>
-              <li>Build and verify each story, then review the whole epic with <a href="#bmad-retrospective"><code>bmad-retrospective</code></a>.</li>
+
+          <article class="route" id="workflow-epic" aria-labelledby="epic-title">
+            <div class="route-heading">
+              <h3 id="epic-title">One feature with several stories</h3>
+              <p>Example: Add appointment booking and confirmation.</p>
+            </div>
+            <ol class="flow" role="list">
+              <li><h4>Define the epic</h4><p>Agree on its outcome and acceptance criteria. Bring in <a href="#bmad-agent-pm">John</a> if requirements are open.</p></li>
+              <li><h4>Break it into stories</h4><p><a href="#bmad-agent-po">Sofia</a> creates and orders stories with their own acceptance criteria.</p></li>
+              <li><h4>Build and check each story</h4><p>Use <a href="#bmad-build"><code>bmad-build</code></a> on each ready story and verify its result.</p></li>
+              <li><h4>Review the whole feature</h4><p>Use <a href="#bmad-retrospective"><code>bmad-retrospective</code></a> to check the combined result before closing the epic.</p></li>
             </ol>
+            <p class="route-feedback"><span aria-hidden="true">↶</span>When requirements change across stories, ask Sofia to replan the affected work.</p>
           </article>
-          <article class="route">
-            <h3>An initiative with several features</h3>
-            <p>Launch a booking product with customer and staff tools.</p>
-            <ol>
-              <li>Explore the idea with <a href="#bmad-agent-analyst">Mary</a> and agree on product requirements with <a href="#bmad-agent-pm">John</a>.</li>
-              <li>Use <a href="#bmad-agent-ux-designer">Sally</a> for shared UX and <a href="#bmad-agent-architect">Winston</a> for technical decisions where needed.</li>
-              <li>Have <a href="#bmad-agent-po">Sofia</a> organize the initiative into epics and stories. Build and verify each in turn.</li>
+
+          <article class="route" id="workflow-initiative" aria-labelledby="initiative-title">
+            <div class="route-heading">
+              <h3 id="initiative-title">An initiative with several features</h3>
+              <p>Example: Launch a booking product with customer and staff tools.</p>
+            </div>
+            <ol class="flow" role="list">
+              <li><h4>Explore the opportunity</h4><p><a href="#bmad-agent-analyst">Mary</a> helps clarify the problem, users, and assumptions.</p></li>
+              <li><h4>Agree on requirements</h4><p><a href="#bmad-agent-pm">John</a> records the target outcomes and product requirements.</p></li>
+              <li><h4>Settle shared decisions</h4><p>Bring in <a href="#bmad-agent-ux-designer">Sally</a> for shared UX and <a href="#bmad-agent-architect">Winston</a> for architecture where needed.</p></li>
+              <li><h4>Deliver in epics</h4><p><a href="#bmad-agent-po">Sofia</a> organizes epics and stories. Build and verify each story, then review each epic.</p></li>
             </ol>
+            <p class="route-feedback"><span aria-hidden="true">↶</span>Repeat delivery and review for each epic until the initiative meets its agreed outcome.</p>
           </article>
         </div>
-        <p class="note">Fix an implementation defect within the current story. If the requirements change across stories, ask Sofia to replan the affected work.</p>
         <p class="guide-note"><a href="https://docs.bmad-method.org/start/how-bmad-works/">How BMad Works</a> · <a href="https://docs.bmad-method.org/build/build-a-change/">Build a Change</a></p>
       </section>
 
